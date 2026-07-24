@@ -1,0 +1,80 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) 2026 Catium2006
+ */
+
+#include <gpio_def.h>
+#include <psoc.h>
+#include <stdio.h>
+#include <cstring>
+#include "hardware/uart.h"
+#include "hw_devices.h"
+#include "pico/stdlib.h"
+
+void initPsoc() {
+    uart_init(uart0, PSOC_BR);
+    gpio_set_function(GPIO_UART0_RX, GPIO_FUNC_UART);
+
+    // 关闭硬件流控（CTS/RTS）
+    uart_set_hw_flow(uart0, false, false);
+
+    // 串口参数：8数据位，1停止位，无校验
+    uart_set_format(uart0, 8, 1, UART_PARITY_NONE);
+
+    // 关闭串口中断（轮询读取方式）
+    uart_set_irq_enables(uart0, false, false);
+
+    gpio_init(GPIO_PSOC_RST);
+    gpio_set_dir(GPIO_PSOC_RST, true);
+    gpio_set_drive_strength(GPIO_PSOC_RST, GPIO_DRIVE_STRENGTH_8MA);
+    gpio_pull_up(GPIO_PSOC_RST);
+}
+
+uint16_t psoc_raw[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+uint16_t psoc_baseline[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+extern uint8_t touchData32[32];
+
+void unpackPsoc() {
+    while(uart_is_readable(uart0)) {
+        uint8_t sync = 0;
+        while(sync != 0xBB) {
+            sync = uart_getc(uart0);
+        }
+        uint8_t d1 = uart_getc(uart0);
+        uint8_t d2 = uart_getc(uart0);
+        uint8_t d3 = uart_getc(uart0);
+        psoc_raw[d1] = d2 | (d3 << 8);
+    }
+}
+
+void resetPsoc() {
+    gpio_put(GPIO_PSOC_RST, 1);
+    sleep_ms(10);
+    gpio_put(GPIO_PSOC_RST, 0);
+}
+
+void buildBaseline() {
+    for(uint8_t st = 0; st < PSOC_BASELINE_SAMPLE_TIME; st++) {
+        sleep_ms(15);
+        for(uint8_t i = 0; i < 32; i++) {
+            psoc_baseline[i] += (psoc_raw[i] / PSOC_BASELINE_SAMPLE_TIME);
+        }
+    }
+}
+
+void generateTouchData32() {
+    for(uint8_t i = 0; i < 32; i++) {
+        int delta = int(psoc_raw[i]) - int(psoc_baseline[i]);
+        if(delta < 0) {
+            delta = -delta;
+        }
+        // delta is supposed to be max 16384
+        touchData32[i] = delta >> 6;
+    }
+}
