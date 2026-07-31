@@ -22,8 +22,6 @@ PCA954X mux0(1, 0x70);
 WS2812 led_controller(pio0, 0, GPIO_LED_CONTROLLER, 31);
 WS2812 led_internal(pio0, 1, GPIO_LED_INTERNAL, 1);
 
-bool usingIR = false;
-
 void initToF() {
 
     sleep_ms(2);
