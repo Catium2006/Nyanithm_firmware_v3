@@ -101,7 +101,7 @@ void updateTouchData4k() {
     }
     for(int i = 0; i < 4; i++) {
         for(int j = 0; j < 8; j++) {
-            touchData4k[i] |= touchData32[i * 8 + j];
+            touchData4k[i] |= (touchData32[i * 8 + j] > 40);
         }
     }
 }
@@ -111,22 +111,22 @@ void updateTouchData6k() {
         touchData6k[i] = 0;
 
     for(uint8_t i = 29; i > 25; i--) {
-        touchData6k[0] |= touchData32[i];
+        touchData6k[0] |= (touchData32[i] > 40);
     }
     for(uint8_t i = 25; i > 21; i--) {
-        touchData6k[1] |= touchData32[i];
+        touchData6k[1] |= (touchData32[i] > 40);
     }
     for(uint8_t i = 21; i > 17; i--) {
-        touchData6k[2] |= touchData32[i];
+        touchData6k[2] |= (touchData32[i] > 40);
     }
     for(uint8_t i = 13; i > 9; i--) {
-        touchData6k[3] |= touchData32[i];
+        touchData6k[3] |= (touchData32[i] > 40);
     }
     for(uint8_t i = 9; i > 5; i--) {
-        touchData6k[4] |= touchData32[i];
+        touchData6k[4] |= (touchData32[i] > 40);
     }
     for(uint8_t i = 5; i > 1; i--) {
-        touchData6k[5] |= touchData32[i];
+        touchData6k[5] |= (touchData32[i] > 40);
     }
 }
 
