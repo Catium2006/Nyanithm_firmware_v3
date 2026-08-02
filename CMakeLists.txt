@@ -28,13 +28,15 @@ set(PICO_BOARD pico CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(Nyanithm_v3 C CXX ASM)
+set(PROJECT_NAME Nyanithm_v3)
+
+project(${PROJECT_NAME} C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
-add_executable(Nyanithm_v3 
+add_executable(${PROJECT_NAME} 
         ${CMAKE_CURRENT_LIST_DIR}/src/Nyanithm.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/pca954x.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/usb_device.cpp
@@ -52,19 +54,19 @@ add_executable(Nyanithm_v3
         ${CMAKE_CURRENT_LIST_DIR}/src/ws2812.cpp
         )
 
-pico_set_program_name(Nyanithm_v3 "Nyanithm_v3")
+pico_set_program_name(${PROJECT_NAME} "${PROJECT_NAME}")
 
-pico_set_program_version(Nyanithm_v3 "3.0")
+pico_set_program_version(${PROJECT_NAME} "3.0")
 
 # generate pio header file
-pico_generate_pio_header(Nyanithm_v3 "${CMAKE_CURRENT_LIST_DIR}/src/ws2812.pio")
+pico_generate_pio_header(${PROJECT_NAME} "${CMAKE_CURRENT_LIST_DIR}/src/ws2812.pio")
 
 
 # Modify the below lines to enable/disable output over UART/USB
-pico_enable_stdio_uart(Nyanithm_v3 0)
-pico_enable_stdio_usb(Nyanithm_v3 0)
+pico_enable_stdio_uart(${PROJECT_NAME} 0)
+pico_enable_stdio_usb(${PROJECT_NAME} 0)
 # Add the standard library to the build
-target_link_libraries(Nyanithm_v3
+target_link_libraries(${PROJECT_NAME}
         pico_stdlib
         tinyusb_device
         tinyusb_board
@@ -73,7 +75,7 @@ target_link_libraries(Nyanithm_v3
 
 
 # Add the standard include files to the build
-target_include_directories(Nyanithm_v3 PRIVATE
+target_include_directories(${PROJECT_NAME} PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/src/
         ${CMAKE_CURRENT_LIST_DIR}/include/
@@ -86,21 +88,21 @@ target_include_directories(Nyanithm_v3 PRIVATE
         )
 
 # Add any user requested libraries
-target_link_libraries(Nyanithm_v3 
+target_link_libraries(${PROJECT_NAME} 
         hardware_i2c
         hardware_spi
         pico_multicore
         pico_flash
         )
 
-pico_add_extra_outputs(Nyanithm_v3)
+pico_add_extra_outputs(${PROJECT_NAME})
 
 
-add_custom_command(TARGET Nyanithm_v3 POST_BUILD
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_SOURCE_DIR}/distribute/
  
-        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE_DIR:Nyanithm_v3>/Nyanithm_v3.uf2 ${CMAKE_SOURCE_DIR}/distribute/
+        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.uf2 ${CMAKE_SOURCE_DIR}/distribute/
 
         COMMAND ${CMAKE_COMMAND} -E echo "generated files has been copied to ${CMAKE_SOURCE_DIR}/distribute/"
 
