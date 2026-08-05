@@ -110,10 +110,10 @@ void setConfig() {
         config_buf[count] = getchar();
     }
     if(checkConfigBuf((controller_config*)config_buf)) {
-        printf("read %d byte. check ok. config changed.\n", count);
+        printf("read %d bytes. check ok. config changed.\n", count);
         memcpy(&ControllerConfig, config_buf, sizeof(controller_config));
     } else {
-        printf("read %d byte. illegal config.\nconfig will not be changed\n", count);
+        printf("read %d bytes. illegal config.\nconfig will not be changed\n", count);
     }
 }
 
