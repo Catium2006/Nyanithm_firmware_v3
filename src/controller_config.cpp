@@ -12,7 +12,9 @@
 #include <pico/stdio.h>
 #include <tusb.h>
 
-#define FLASH_STORAGE_START (PICO_FLASH_SIZE_BYTES - FLASH_SECTOR_SIZE)
+// 16个Page组成一个Sector
+
+#define FLASH_STORAGE_START (PICO_FLASH_SIZE_BYTES - 4 * FLASH_SECTOR_SIZE)
 
 controller_config defaultConfig{
     .magic = CONTROLLER_CONFIG_MAGIC,    //
@@ -38,8 +40,8 @@ uint8_t config_buf[sizeof(controller_config)];
 uint8_t currentPage = 0;
 
 void saveConfigSafe(void* param) {
-    if(currentPage == 15) {
-        flash_range_erase(FLASH_STORAGE_START, FLASH_SECTOR_SIZE);
+    if(currentPage == 31) {
+        flash_range_erase(FLASH_STORAGE_START, 2 * FLASH_SECTOR_SIZE);
         currentPage = 0;
         flash_range_program(FLASH_STORAGE_START + (currentPage * FLASH_PAGE_SIZE),
                             (const uint8_t*)&ControllerConfig, sizeof(controller_config));
@@ -55,7 +57,7 @@ void saveConfig() {
 }
 
 void eraseConfigSectorSafe(void* param) {
-    flash_range_erase(FLASH_STORAGE_START, FLASH_SECTOR_SIZE);
+    flash_range_erase(FLASH_STORAGE_START, 2 * FLASH_SECTOR_SIZE);
     currentPage = 0;
 }
 
