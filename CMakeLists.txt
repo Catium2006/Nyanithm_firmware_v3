@@ -45,7 +45,7 @@ add_executable(${PROJECT_NAME}
         ${CMAKE_CURRENT_LIST_DIR}/src/vl53l0x.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/controller_config.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/hw_devices.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/src/chuni_io.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/serial_io.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/boot_mode.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/rainbow.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/other_modes.cpp

@@ -9,7 +9,7 @@
 #include <hw_devices.h>
 #include <tusb.h>
 #include <usb_device.h>
-#include <chuni_io.h>
+#include <serial_io.h>
 
 void start_4kMode() {
     while (true) {

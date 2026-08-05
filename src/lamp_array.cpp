@@ -13,7 +13,7 @@
 #include <hw_devices.h>
 #include <string.h>
 
-#include <chuni_io.h>
+#include <serial_io.h>
 
 static constexpr uint16_t kLampCount = 31;
 static constexpr uint8_t kMaxMultiUpdateLamps = 8;

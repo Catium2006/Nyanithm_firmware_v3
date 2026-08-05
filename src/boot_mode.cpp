@@ -6,7 +6,7 @@
  */
 
 #include <boot_mode.h>
-#include <chuni_io.h>
+#include <serial_io.h>
 #include <controller_config.h>
 #include <gpio_def.h>
 #include <hardware/flash.h>
