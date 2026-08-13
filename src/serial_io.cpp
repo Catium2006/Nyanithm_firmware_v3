@@ -6,18 +6,18 @@
  */
 
 #include <boot_mode.h>
-#include <serial_io.h>
 #include <controller_config.h>
 #include <gpio_def.h>
 #include <hw_devices.h>
 #include <nyanithm_shared.h>
-#include <tusb.h>
 #include <psoc.h>
+#include <serial_io.h>
+#include <tusb.h>
 
 bool hid_working;
 
 // called by usb_device.cpp to run in core #1, while main codes run in core #0
-void hid_task_chuni_input() {
+void hid_task_kb_input() {
     if(!hid_working) {
         return;
     }
@@ -53,6 +53,16 @@ void hid_task_chuni_input() {
 
         // touch
         if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_SLIDER_INPUT_AS_KEYBOARD) {
+            extern uint8_t touchData32[32];
+            for(uint8_t i = 0; i < 4; i++) {
+                touchData[i] = 0;
+                for(uint8_t j = 0; j < 8; j++) {
+                    uint8_t k = i * 8 + j;
+                    if(touchData32[k] > 60){
+                        touchData[i] |= 1 << j;
+                    }
+                }
+            }
             report_buf[2] = touchData[0];
             report_buf[3] = touchData[1];
             report_buf[4] = touchData[2];
@@ -71,7 +81,6 @@ void hid_task_chuni_input() {
         tud_hid_n_report(0, 0, report_buf, sizeof(report_buf));
     }
 }
-
 
 extern uint8_t touchData32[32];
 
@@ -151,7 +160,7 @@ void serialCommunicate() {
                     g >>= 2;
                     b >>= 2;
                 }
-                led_controller.setColor(30 - i,r, g, b);
+                led_controller.setColor(30 - i, r, g, b);
             }
             led_controller.flush();
         } else if(cmd == CMD_FLASHING) {
@@ -169,7 +178,7 @@ void serialCommunicate() {
             setConfig();
         } else if(cmd == CMD_CFG_SAVE) {
             saveConfig();
-        } else if(cmd == CMD_RESET_PSOC){
+        } else if(cmd == CMD_RESET_PSOC) {
             resetPsoc();
         }
     }

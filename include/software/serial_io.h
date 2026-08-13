@@ -13,7 +13,7 @@
 
 void serialCommunicate();
 
-void hid_task_chuni_input();
+void hid_task_kb_input();
 
 extern bool game_connected;
 extern bool hid_working ;

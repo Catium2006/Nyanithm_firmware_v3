@@ -48,7 +48,7 @@ void multicore_entry() {
 
     while(true) {
         tud_task();
-        hid_task_chuni_input();
+        hid_task_kb_input();
         unpackPsoc();
 
         sleep_us(500);
