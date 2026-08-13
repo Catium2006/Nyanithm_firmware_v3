@@ -5,7 +5,7 @@
  * Copyright (c) 2026 Catium2006
  */
 
- #ifndef __WS2812_H__
+#ifndef __WS2812_H__
 #define __WS2812_H__
 
 #include <stdint-gcc.h>
