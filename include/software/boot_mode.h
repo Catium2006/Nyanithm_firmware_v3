@@ -12,7 +12,7 @@ void boot_normalMode();
 
 void reboot();
 
-void boot_switch();
+void boot_flow();
 
 void boot_flashing();
 

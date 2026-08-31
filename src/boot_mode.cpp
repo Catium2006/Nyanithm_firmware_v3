@@ -6,7 +6,6 @@
  */
 
 #include <boot_mode.h>
-#include <serial_io.h>
 #include <controller_config.h>
 #include <gpio_def.h>
 #include <hardware/flash.h>
@@ -16,16 +15,22 @@
 #include <pico/bootrom.h>
 #include <pico/flash.h>
 #include <rainbow.h>
+#include <serial_io.h>
 
 void reboot() {
     watchdog_reboot(0, 0, 10);
 }
 
-void boot_switch() {
+void boot_flow() {
     readConfig();
-    sleep_ms(20);
+    sleep_ms(10);
+    led_controller.fill(32, 32, 64);
+    for(int i = 0; i < 100; i++) {
+        serialCommunicate();
+        sleep_ms(1);
+    }
     initHwDevices();
-    sleep_ms(20);
+    sleep_ms(10);
     if(ControllerConfig.controller_mode == MODE_NORMAL) {
         boot_normalMode();
     } else if(ControllerConfig.controller_mode == MODE_4K) {

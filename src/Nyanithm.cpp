@@ -15,6 +15,6 @@
 int main() {
     sleep_ms(10);
     initUSBDevice();
-    sleep_ms(1000);
-    boot_switch();
+    sleep_ms(10);
+    boot_flow();
 }
