@@ -25,6 +25,7 @@ void boot_flow() {
     readConfig();
     sleep_ms(10);
     led_controller.fill(32, 32, 64);
+    led_controller.flush();
     for(int i = 0; i < 100; i++) {
         serialCommunicate();
         sleep_ms(1);
