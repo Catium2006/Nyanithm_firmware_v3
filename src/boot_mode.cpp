@@ -28,7 +28,7 @@ void boot_flow() {
     led_controller.flush();
     for(int i = 0; i < 100; i++) {
         serialCommunicate();
-        sleep_ms(1);
+        sleep_ms(2);
     }
     initHwDevices();
     sleep_ms(10);

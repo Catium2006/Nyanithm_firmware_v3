@@ -12,6 +12,7 @@
 #include "hardware/uart.h"
 #include "hw_devices.h"
 #include "pico/stdlib.h"
+#include "serial_io.h"
 
 void initPsoc() {
     uart_init(uart0, PSOC_BR);
@@ -62,6 +63,7 @@ void resetPsoc() {
 void buildBaseline() {
     for(uint8_t st = 0; st < PSOC_BASELINE_SAMPLE_TIME; st++) {
         sleep_ms(15);
+        serialCommunicate();
         for(uint8_t i = 0; i < 32; i++) {
             psoc_baseline[i] += (psoc_raw[i] / PSOC_BASELINE_SAMPLE_TIME);
         }

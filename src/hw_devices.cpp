@@ -60,14 +60,14 @@ void initToF() {
     tof4.setMeasurementTimingBudget(30000);
     tof4.startContinuous(0);
 
-    if(ControllerConfig.hwVer == HW_32_V3) {
+    // if(ControllerConfig.hwVer == HW_32_V3) {
         sleep_ms(2);
         mux0.setChannel(5);
-        tof5.setTimeout(0);
+        tof5.setTimeout(100);
         tof5.forceInit();
         tof5.setMeasurementTimingBudget(30000);
         tof5.startContinuous(0);
-    }
+    // }
 }
 
 void initI2C() {
@@ -75,7 +75,7 @@ void initI2C() {
 }
 
 void initHwDevices() {
-    sleep_ms(10);
+    sleep_ms(100);
     initI2C();
     sleep_ms(10);
     initToF();
@@ -166,14 +166,14 @@ void updateAir() {
         heightData[4] += ControllerConfig.heightOffset[4];
         updated = true;
     }
-    if(ControllerConfig.hwVer == HW_32_V3) {
+    // if(ControllerConfig.hwVer == HW_32_V3) {
         mux0.setChannel(5);
         if(tof5.readRangeContinuousMillimetersAsync(heightDataOriginal + 5)) {
             heightData[5] = heightDataOriginal[5];
             heightData[5] += ControllerConfig.heightOffset[5];
             updated = true;
         }
-    }
+    // }
     if(!updated) {
         return;
     }
@@ -181,7 +181,7 @@ void updateAir() {
     int16_t dH = ((ControllerConfig.airHigh - ControllerConfig.airLow) * 21) >> 7;
     for(int j = 0; j < 6; j++) {
         bool detected = false;
-        for(int i = 0; i < 5; i++) {
+        for(int i = 0; i < 6; i++) {
             if(ControllerConfig.airLow + dH * j - heightRange <= heightData[i] &&
                ControllerConfig.airLow + dH * (j + 1) + heightRange >= heightData[i]) {
                 detected = true;
