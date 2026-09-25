@@ -9,6 +9,7 @@
 #include <psoc.h>
 #include <stdio.h>
 #include <cstring>
+#include "controller_config.h"
 #include "hardware/uart.h"
 #include "hw_devices.h"
 #include "pico/stdlib.h"
@@ -77,6 +78,13 @@ void generateTouchData32() {
             delta = -delta;
         }
         // delta is supposed to be max 16384
-        touchData32[i] = delta >> 6;
+        delta >>= 6;
+        if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MF) {
+            uint16_t tmp = touchData32[i] + delta;
+            tmp >>= 1;
+            touchData32[i] = tmp;
+        } else {
+            touchData32[i] = delta;
+        }
     }
 }
