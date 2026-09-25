@@ -79,6 +79,9 @@ void generateTouchData32() {
         }
         // delta is supposed to be max 16384
         delta >>= 6;
+        if(i == 0 & delta < 30) {
+            delta = 0;
+        }
         if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MF) {
             uint16_t tmp = touchData32[i] + delta;
             tmp >>= 1;
