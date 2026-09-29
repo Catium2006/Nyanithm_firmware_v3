@@ -77,17 +77,44 @@ void generateTouchData32() {
         if(delta < 0) {
             delta = -delta;
         }
-        // delta is supposed to be max 16384
+        // 认为delta不超过16384
         delta >>= 6;
-        if(i == 0 & delta < 30) {
-            delta = 0;
-        }
         if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MF) {
             uint16_t tmp = touchData32[i] + delta;
             tmp >>= 1;
             touchData32[i] = tmp;
         } else {
             touchData32[i] = delta;
+        }
+    }
+    if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MERGE_GAP) {
+        for(uint8_t i = 0; i < 30; i++) {
+            uint8_t a = touchData32[i];
+            uint8_t b = touchData32[i + 1];
+            uint8_t tmg = ControllerConfig.threshold_mg;
+            if(a + b > tmg) {
+                if(a > b & a - b < tmg) {
+                    touchData32[i] += 20;
+                }
+                if(b > a * b - a < tmg) {
+                    touchData32[i] += 20;
+                }
+            }
+            b = touchData32[i + 2];
+            if(a + b > tmg) {
+                if(a > b & a - b < tmg) {
+                    touchData32[i] += 20;
+                }
+                if(b > a * b - a < tmg) {
+                    touchData32[i] += 20;
+                }
+            }
+        }
+    }
+    for(uint8_t i = 0; i < 32; i++) {
+        // 阈值限制
+        if(touchData32[i] < ControllerConfig.threshold[i]) {
+            touchData32[i] = 0;
         }
     }
 }
