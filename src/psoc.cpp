@@ -93,20 +93,26 @@ void generateTouchData32() {
             uint8_t b = touchData32[i + 1];
             uint8_t tmg = ControllerConfig.threshold_mg;
             if(a + b > tmg) {
-                if(a > b & a - b < tmg) {
-                    touchData32[i] += 20;
-                }
-                if(b > a * b - a < tmg) {
-                    touchData32[i] += 20;
+                if(a > b) {
+                    if(a - b < tmg * 2) {
+                        touchData32[i] += 20;
+                    }
+                } else {
+                    if(b - a < tmg * 2) {
+                        touchData32[i] += 20;
+                    }
                 }
             }
             b = touchData32[i + 2];
             if(a + b > tmg) {
-                if(a > b & a - b < tmg) {
-                    touchData32[i] += 20;
-                }
-                if(b > a * b - a < tmg) {
-                    touchData32[i] += 20;
+                if(a > b) {
+                    if(a - b < tmg * 2) {
+                        touchData32[i] += 20;
+                    }
+                } else {
+                    if(b - a < tmg * 2) {
+                        touchData32[i] += 20;
+                    }
                 }
             }
         }
