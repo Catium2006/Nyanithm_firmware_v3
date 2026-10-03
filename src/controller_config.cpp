@@ -70,7 +70,7 @@ void readConfigSafe(void* param) {
     void* addr = (void*)(XIP_BASE + FLASH_STORAGE_START);
     bool found = false;
     void* target = nullptr;
-    for(int page = 0; page < 16; page++) {
+    for(int page = 0; page < 31; page++) {
         controller_config* config = (controller_config*)addr;
         // 检查是否为存储的配置
         if(config->magic == CONTROLLER_CONFIG_MAGIC &&
