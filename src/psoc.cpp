@@ -79,9 +79,83 @@ void generateTouchData32() {
         }
         // 认为delta不超过16384
         delta >>= 6;
+        if(delta < 70)
+            switch(i) {
+                case 0:
+                case 1:
+                    delta *= 1.3;
+                    break;
+                case 2:
+                case 3:
+                    delta *= 1.3;
+                    break;
+                case 4:
+                case 5:
+                    delta *= 1.2;
+                    break;
+                case 6:
+                case 7:
+                    delta *= 1.1;
+                    break;
+                case 8:
+                case 9:
+                    // delta *= 1.1;
+                    break;
+                case 10:
+                case 11:
+                    break;
+                case 12:
+                case 13:
+                    delta *= 0.9;
+                    break;
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                    delta *= 0.8;
+                    break;
+                case 18:
+                case 19:
+                    delta *= 0.9;
+                    break;
+                case 20:
+                case 21:
+                    break;
+                case 22:
+                case 23:
+                    // delta *= 1.1;
+                    break;
+                case 24:
+                case 25:
+                    delta *= 1.1;
+                    break;
+                case 26:
+                case 27:
+                    delta *= 1.2;
+                    break;
+                case 28:
+                case 29:
+                    delta *= 1.3;
+                    break;
+                case 30:
+                case 31:
+                    delta *= 1.3;
+                    break;
+                default:
+                    break;
+            }
+        if(i & 1) {
+            delta *= 1.1;
+        }
+        if(delta > 200) {
+            delta = 200;
+        }
         if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MF) {
             uint16_t tmp = touchData32[i] + delta;
             tmp >>= 1;
+            if(tmp > 200) {
+                tmp = 200;
+            }
             touchData32[i] = tmp;
         } else {
             touchData32[i] = delta;
