@@ -150,7 +150,7 @@ void generateTouchData32() {
         if(delta > 200) {
             delta = 200;
         }
-        if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_MF) {
+        if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_IIR) {
             uint16_t tmp = touchData32[i] + delta;
             tmp >>= 1;
             if(tmp > 200) {
