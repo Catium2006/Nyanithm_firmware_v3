@@ -75,11 +75,11 @@ void generateTouchData32() {
     for(uint8_t i = 0; i < 32; i++) {
         int delta = int(psoc_raw[i]) - int(psoc_baseline[i]);
         if(delta < 0) {
-            delta = -delta;
+            delta = 0;
         }
         // 认为delta不超过16384
-        delta >>= 6;
-        if(delta < 70)
+        delta >>= 5;
+        if(delta < 100)
             switch(i) {
                 case 0:
                 case 1:
@@ -147,14 +147,14 @@ void generateTouchData32() {
         if(i & 1) {
             delta *= 1.1;
         }
-        if(delta > 200) {
-            delta = 200;
+        if(delta > 255) {
+            delta = 255;
         }
         if(ControllerConfig.cfg1 & CFG1_BIT_ENABLE_IIR) {
             uint16_t tmp = touchData32[i] + delta;
             tmp >>= 1;
-            if(tmp > 200) {
-                tmp = 200;
+            if(tmp > 255) {
+                tmp = 255;
             }
             touchData32[i] = tmp;
         } else {
@@ -197,8 +197,11 @@ void generateTouchData32() {
     }
     for(uint8_t i = 0; i < 32; i++) {
         // 阈值限制
-        if(touchData32[i] < ControllerConfig.threshold[i]) {
-            touchData32[i] = 0;
+        int16_t t = touchData32[i];
+        t -= ControllerConfig.threshold[i];
+        if(t < 0) {
+            t = 0;
         }
+        touchData32[i] = t;
     }
 }
