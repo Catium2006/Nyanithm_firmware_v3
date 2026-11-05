@@ -28,7 +28,7 @@ controller_config defaultConfig{
     .airHigh = 400,                      //
     .airLow = 50,                        //
     .heightOffset = {0, 0, 0, 0, 0, 0},  //
-    .lightLimit = 255,                   //
+    .lightLimit = 128,                   //
     .latency = 0,                        //
     .threshold_mg = 30,                  //
     .xorSum = 0,                         // 前127字节异或和
