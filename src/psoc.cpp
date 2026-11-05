@@ -147,6 +147,11 @@ void generateTouchData32() {
         if(i & 1) {
             delta *= 1.1;
         }
+        if(i == 31 && delta > 270) {
+            if(touchData32[0] < 128) {
+                touchData32[0] >>= 2;
+            }
+        }
         if(delta > 255) {
             delta = 255;
         }
