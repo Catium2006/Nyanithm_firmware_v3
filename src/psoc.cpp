@@ -52,6 +52,10 @@ void unpackPsoc() {
         uint8_t d2 = uart_getc(uart0);
         uint8_t d3 = uart_getc(uart0);
         psoc_raw[d1] = d2 | (d3 << 8);
+        // 动态基线，注意到我们希望解决的是静电积累，所以只处理缓慢上升的情况，而不是下降的情况，下降时raw与baseline做差显然是负数，允许将基线拉低，而快速上升(>512)认为是触摸，不能拉高基线
+        if(((int)psoc_raw[d1] - (int)psoc_baseline[d1]) < 512) { // 512为经验值
+            psoc_baseline[d1] = (psoc_baseline[d1] + psoc_raw[d1]) >> 1;
+        }
     }
 }
 
