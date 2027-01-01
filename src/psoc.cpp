@@ -40,7 +40,12 @@ uint16_t psoc_raw[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 uint16_t psoc_baseline[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
+uint16_t psoc_baseline_init[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
 extern uint8_t touchData32[32];
+#define abs(x) ((x) < 0 ? -(x) : (x))
+uint16_t psoc_raw_0_last = 0;
 
 void unpackPsoc() {
     while(uart_is_readable(uart0)) {
@@ -52,6 +57,14 @@ void unpackPsoc() {
         uint8_t d2 = uart_getc(uart0);
         uint8_t d3 = uart_getc(uart0);
         psoc_raw[d1] = d2 | (d3 << 8);
+        // 屏蔽有问题的区域
+        if(d1 == 0){
+            if(abs((int)psoc_raw[0] - (int)psoc_raw_0_last) > 4096) {
+                continue;
+            }else{
+                psoc_raw_0_last = psoc_raw[0];
+            }
+        }
         // 动态基线，注意到我们希望解决的是静电积累，所以只处理缓慢上升的情况，而不是下降的情况，下降时raw与baseline做差显然是负数，允许将基线拉低，而快速上升(>512)认为是触摸，不能拉高基线
         if(((int)psoc_raw[d1] - (int)psoc_baseline[d1]) < 512) { // 512为经验值
             psoc_baseline[d1] = (psoc_baseline[d1] + psoc_raw[d1]) >> 1;
@@ -73,6 +86,10 @@ void buildBaseline() {
             psoc_baseline[i] += (psoc_raw[i] / PSOC_BASELINE_SAMPLE_TIME);
         }
     }
+    for(uint8_t i = 0; i < 32; i++) {
+        psoc_baseline_init[i] = psoc_baseline[i];
+    }
+    psoc_raw_0_last = psoc_raw[0];
 }
 
 void generateTouchData32() {
@@ -151,7 +168,8 @@ void generateTouchData32() {
         if(i & 1) {
             delta *= 1.1;
         }
-        if(i == 31 && delta > 270) {
+        // 屏蔽有问题的区域
+        if(i == 31 && (psoc_raw[31] - psoc_baseline_init[31]) > 4096) {
             if(touchData32[0] < 128) {
                 touchData32[0] >>= 2;
             }
